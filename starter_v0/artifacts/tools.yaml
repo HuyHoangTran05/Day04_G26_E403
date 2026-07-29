@@ -8,8 +8,25 @@
 #   this file  ->  tools/__init__.py (TOOL_FUNCTIONS)  ->  data/eval_base.json + data/eval_research_extension.json
 tools:
   # ---------------- Core tools ----------------
+  - name: citation_check
+    description: "Dùng để kiểm tra danh sách nguồn/trích dẫn mà người dùng hoặc các tool trước đó ĐÃ cung cấp, trước khi viết bản tóm tắt hoặc xuất bản. Truyền citations là mảng object, mỗi object có title và url; source là tùy chọn. Tool trả về citation nào thiếu title, URL không hợp lệ, URL trùng hoặc thiếu source. Không dùng để tìm nguồn mới, đọc nội dung URL, hay xác minh tính đúng đắn của một tuyên bố: dùng lookup/fetch cho các việc đó. Không có side effect và không cần confirmation. Mặc định require_source=false; chỉ đặt true khi người dùng yêu cầu nêu rõ nguồn xuất bản."
+    parameters:
+      type: object
+      properties:
+        citations:
+          type: array
+          description: "Danh sách nguồn đã có; mỗi phần tử dùng title, url, và source tùy chọn."
+          items:
+            type: object
+            properties:
+              title: {type: string}
+              url: {type: string}
+              source: {type: string}
+        require_source: {type: boolean, default: false, description: "true chỉ khi mỗi citation bắt buộc phải ghi tên nguồn."}
+      required: [citations]
+
   - name: clarify
-    description: "Gửi một câu hỏi cho người dùng."
+    description: "Dùng khi cần hỏi lại người dùng về thông tin còn thiếu hoặc cần xác nhận trước khi thực hiện hành động gửi/post. Khi mục đích là xác nhận yes/no, hãy dùng response_type=yes_no."
     parameters:
       type: object
       properties:
@@ -19,7 +36,7 @@ tools:
       required: [question]
 
   - name: timeline
-    description: "Lấy các bài đăng gần đây."
+    description: "Dùng khi người dùng hỏi về các bài đăng/tweet gần đây của một tài khoản cụ thể. Nếu chưa có handle/account, hãy dùng clarify thay vì đoán hoặc tự chọn một tài khoản."
     parameters:
       type: object
       properties:
@@ -28,7 +45,7 @@ tools:
       required: [screenname]
 
   - name: social_search
-    description: "Tìm trên mạng xã hội."
+    description: "Dùng khi người dùng muốn tìm các bài đăng/tweet về một chủ đề hoặc một vấn đề đang được bàn luận trên mạng xã hội. Nếu người dùng sau đó chuyển sang web/news, đổi sang lookup thay vì giữ social_search."
     parameters:
       type: object
       properties:
@@ -38,7 +55,7 @@ tools:
       required: [query]
 
   - name: lookup
-    description: "Tra cứu thông tin trên internet."
+    description: "Dùng cho tìm kiếm web/news tổng quát. Khi hỏi về tin tức hiện tại, ưu tiên topic=news và timeframe=day. Nếu người dùng chuyển từ social media sang web/news, dùng lookup thay vì social_search."
     parameters:
       type: object
       properties:
@@ -49,7 +66,7 @@ tools:
       required: [query]
 
   - name: fetch
-    description: "Lấy nội dung từ một địa chỉ."
+    description: "Dùng khi người dùng cung cấp hoặc đề cập đến một URL cụ thể cần đọc nội dung. Nếu chưa có URL, hãy dùng clarify thay vì đoán hoặc tự tìm một URL."
     parameters:
       type: object
       properties:
@@ -79,7 +96,7 @@ tools:
 
   # ---------------- Bonus tools ----------------
   - name: send
-    description: "Gửi một đoạn văn bản đi."
+    description: "Dùng chỉ khi hành động gửi/post đã được xác nhận bởi người dùng. Nếu chưa có xác nhận, hãy dùng clarify với yes/no trước. Đây là hành động có ranh giới an toàn và không được gọi trực tiếp khi chỉ mới nghe yêu cầu."
     parameters:
       type: object
       properties:

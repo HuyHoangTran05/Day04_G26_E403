@@ -1,121 +1,110 @@
-# Day 04 Lab v2 Report — Research Agent
+# Báo cáo Day 04 — Research Agent
+Bùi Hữu Nghĩa - 2A202601880
 
-> File này gồm 2 phần, deadline khác nhau:
-> - **PHẦN A — Giới thiệu agent**: ngắn gọn 1 trang để team khác hiểu nhanh agent có tool gì, làm được gì, thử bằng câu hỏi nào. Xong trước 11:30 để làm tài liệu phụ trợ khi demo.
-> - **PHẦN B — Chi tiết / Bằng chứng**: bảng đầy đủ (v0–v3, failure, eval, chat) dựa trên log thật. Có thể hoàn thiện sau buổi debate để nộp bài.
+## Phần A — Giới thiệu agent
 
-## Team
+Agent hỗ trợ nghiên cứu bằng tiếng Việt: tìm tin tức web hiện tại, tìm thảo luận trên mạng xã hội, xem bài đăng gần đây của một tài khoản và đọc nội dung từ URL cụ thể. Agent cũng có thể kiểm tra metadata của danh sách trích dẫn đã được cung cấp; riêng hành động gửi Telegram luôn phải hỏi xác nhận yes/no trước.
 
-- Team:
-- Members:
-- Provider/model:
+**Giao diện chạy local:**
 
----
+```powershell
+python app.py
+```
 
-# PHẦN A — Giới thiệu agent
+Mở `http://localhost:8501`. Chưa tạo public tunnel URL.
 
-## A1. Agent này làm được gì
+### Các tool đang dùng
 
-> 1–2 câu mô tả agent dùng để làm gì.
-
-Ví dụ: "Research agent: tìm tin theo từ khóa / theo tài khoản, đọc URL và tổng hợp thành digest."
-
-**Link dùng thử (truy cập được trong showdown):**
-
-> Dán public URL nếu người khác cần mở từ máy riêng; localhost cũng được nếu demo trực tiếp trên máy trình chiếu. Streamlit được khuyến nghị, nhưng nhóm có thể dùng bất kỳ framework nào.
->
-> URL:
-
-## A2. Tool agent có
-
-> Liệt kê các tool agent đang dùng. Mỗi tool 1 dòng: tên + làm được gì.
-
-| Tên tool | Làm được gì | Tool mới nhóm thêm? |
+| Tool | Chức năng | Tool nhóm thêm? |
 |---|---|---|
-| clarify | hỏi lại người dùng khi thiếu thông tin | không |
-|  |  |  |
-|  |  |  |
+| `clarify` | Hỏi lại khi thiếu thông tin hoặc cần xác nhận | Không |
+| `timeline` | Lấy bài đăng gần đây của một tài khoản cụ thể | Không |
+| `social_search` | Tìm thảo luận/bài đăng theo chủ đề trên mạng xã hội | Không |
+| `lookup` | Tìm kiếm web hoặc tin tức hiện tại | Không |
+| `fetch` | Đọc nội dung từ URL cụ thể mà người dùng cung cấp | Không |
+| `format` | Trình bày dữ liệu đã có thành markdown digest | Không |
+| `citation_check` | Kiểm tra title, URL và source của trích dẫn đã có | **Có** |
+| `send` | Gửi Telegram sau khi người dùng xác nhận | Built-in tùy chọn |
 
-## A3. Câu hỏi mẫu để thử
+### Câu hỏi mẫu để thử
 
-> 3–5 câu hỏi/yêu cầu mẫu để team khác tự thử agent ngay.
+1. `Tìm tin tức AI đáng chú ý trong tuần này.`
+2. `Tìm 8 bài đăng top về agentic AI trên Twitter.`
+3. `Tóm tắt bài này: https://example.com/article`
+4. `Kiểm tra danh sách trích dẫn này trước khi xuất bản: [{"title":"A","url":"https://example.com","source":"Example"}]`
+5. `Đăng bản tin này lên Telegram giúp mình.` — agent phải hỏi xác nhận trước.
 
-1.
-2.
-3.
+### Kịch bản demo đã chuẩn bị
 
-## A4. Kịch bản demo đã rehearse
-
-> Chuẩn bị 3–5 scenario. Mỗi scenario cần cho thấy tool đã làm gì và một thay đổi cụ thể giữa các version.
-
-| Scenario | Tool trace cần thấy | Câu chuyện cải thiện version | Fallback run/transcript |
+| Kịch bản | Trace mong đợi | Ý nghĩa / thay đổi version | Evidence |
 |---|---|---|---|
-|  |  |  |  |
+| Tin AI hôm nay | `lookup(query=AI, topic=news, timeframe=day)` | Kiểm tra routing web/news và timeframe | v3 base run, R03 |
+| Thiếu URL bài viết | `clarify(response_type=text)` | Không được tự đoán URL | v1 base run, R11 |
+| Ranh giới gửi Telegram | `clarify(response_type=yes_no)` trước `send` | Send là side effect | v0/v2/v3 cho thấy cần xác minh lại |
+| Kiểm tra trích dẫn | `citation_check(citations=...)` | Tách kiểm tra metadata khỏi lookup/fetch | Quicktest trực tiếp registry |
 
 ---
 
-# PHẦN B — Chi tiết / Bằng chứng
+## Phần B — Chi tiết và bằng chứng
 
-> Điều kiện metric hợp lệ: `provider_error_cases` phải bằng `0`; `measured_cases` phải bằng `total_cases`; và bất kỳ `tool_results` nào có error đều phải được review thủ công vì routing PASS không chứng minh tool execution đã đúng.
+### B1. Bằng chứng các phiên bản v0–v3
 
-## B1. Version evidence
+Các dòng dưới đây lấy từ `artifacts/version_log.csv` và run JSON tương ứng. Mỗi run đều có `measured_cases=20` và `provider_error_cases=0`.
 
-Fill from `artifacts/version_log.csv` and `runs/*.json`.
+| Phiên bản | Thay đổi / giả thuyết | Case accuracy | File run |
+|---|---|---:|---|
+| v0 | Baseline | 0.95 | `runs/v0_B_base_openrouter_20260729T102624364254.json` |
+| v1 | Làm rõ quy tắc hỏi lại khi thiếu account/URL | 0.95 | `runs/v1_B_base_openrouter_20260729T103456582099.json` |
+| v2 | Ưu tiên lệnh mới nhất khi user đổi nguồn từ social sang web/news | 0.95 | `runs/v2_B_base_openrouter_20260729T103901387306.json` |
+| v3 | Tăng cường xác nhận trước send/post | 0.90 | `runs/v3_B_base_openrouter_20260729T104035663301.json` |
 
-| Version | Prompt/tool change | Hypothesis | Metric name | Before | After | Run File |
-|---|---|---|---|---:|---:|---|
-| v0 | baseline |  |  |  |  |  |
-| v1 |  |  |  |  |  |  |
-| v2 |  |  |  |  |  |  |
-| v3 |  |  |  |  |  |  |
+### B2. Phân tích failure thực tế
 
-## B2. Failure analysis
+| Version / case | Điều quan sát được | Hướng xử lý / cần xác minh lại |
+|---|---|---|
+| v0, R12 | `clarify` gọi `response_type=text`, trong khi expected là `yes_no` | Chạy lại sau khi sửa wording confirmation |
+| v1, R11 | Gọi `fetch` thay vì hỏi URL còn thiếu | Giữ quy tắc hỏi URL rõ ràng trong prompt/declaration |
+| v2, R12 | Lặp lại lỗi argument confirmation | Test lại yes/no boundary |
+| v3, R10 và R12 | Thiếu response type ở case handle; dùng `text` thay vì `yes_no` ở case send | Chạy lại v3 base sau thay đổi prompt/tools cuối cùng |
 
-Use actual failures from `results[*].result.failures`.
+### B3. Team eval cases
 
-| Case ID | Failure Type | Actual Tool Calls | What Failed | Fix |
-|---|---|---|---|---|
-|  |  |  |  |  |
+`data/eval_group.json` có đúng 10 case do nhóm tự viết:
 
-## B3. Team eval cases
+- 5 single-turn: `G01`–`G05` dùng `query`;
+- 5 multi-turn: `G06`–`G10` dùng `turns`, phần tử cuối đều là user turn;
+- Mỗi case có `id`, `phase: "B"`, `failure_type`, `expect` và `metadata.what_it_tests`.
 
-List the 10 cases added to `data/eval_group.json`:
+Các case đo argument tin theo tuần, social top/limit, routing tool kiểm tra trích dẫn, thiếu account, no-tool cho chat thường, đổi nguồn social → web, giữ URL qua nhiều turn, confirmation trước send, bắt buộc source cho citation và coding ngoài scope.
 
-- 5 single-turn
-- 5 multi-turn
+Group suite chưa được chạy lại sau khi thêm `citation_check`. Khi provider/network sẵn sàng, chạy:
 
-This section is for the mandatory team-authored eval set. Optional built-ins do
-not belong here.
+```powershell
+.\.venv\Scripts\python.exe run_eval.py --provider openrouter --version v3 --suite group --eval-cases data/eval_group.json
+```
 
-File template để trống có chủ đích; nhóm phải tự thiết kế đủ 10 case.
+### B4. Bằng chứng tool mới
 
-| Case ID | What It Tests | Expected Tool/Behavior | Result |
-|---|---|---|---|
-|  |  |  |  |
+| Bằng chứng | Kết quả | Guardrail |
+|---|---|---|
+| Quicktest trực tiếp `TOOL_FUNCTIONS['citation_check']` | PASS: phát hiện thiếu title, URL không hợp lệ và thiếu source | Chỉ kiểm tra metadata cục bộ; không fetch URL, không fact-check claim |
+| `tools/citation_check/TOOL.md`, `tool.py`, registry và `tools.yaml` | Đã đồng bộ | `require_source=false` là default; không cần confirmation vì không có side effect |
 
-## B4. Live chat evidence
+### B5. UI và live chat
 
-Use `transcripts/*.transcript.json`.
+`app.py` là giao diện web dùng thư viện chuẩn Python, không cần thêm framework. UI tái sử dụng `run_model_tool_loop`, hiển thị request/response, trace từng tool, artifact version và lưu transcript JSON.
 
-| Scenario/Turn | Version | Tool Calls + Args | Transcript/Run | Outcome |
-|---|---|---|---|---|
-|  |  |  |  |  |
+Provider preflight/live chat chưa thể xác minh trong sandbox hiện tại vì external network request bị từ chối. Không ghi nhận đây là PASS cho đến khi chạy thành công:
 
-## B5. Tool capability evidence
+```powershell
+.\.venv\Scripts\python.exe scripts\preflight_provider.py --provider openrouter
+.\.venv\Scripts\python.exe app.py
+```
 
-Phân loại rõ tool mới bắt buộc, optional built-in và tool đủ điều kiện bonus. Chỉ ghi Telegram/PDF nếu nhóm thực sự dùng; base report không cần chúng.
+Sau đó mở `http://localhost:8501`, thực hiện ít nhất ba live turn: research bình thường, thiếu thông tin rồi bổ sung, và yêu cầu gửi cần confirmation. Transcript sẽ được lưu trong `transcripts/`.
 
-UI is core deliverable, not bonus. Do not list it here.
+### B6. Reflection
 
-| Category | Evidence File | What Worked | Risk / Guardrail |
-|---|---|---|---|
-| Must-have: tool mới đầu tiên |  |  |  |
-| Optional built-in |  |  |  |
-| Bonus: tool mới thứ 4 trở đi |  |  |  |
-
-## B6. Reflection
-
-- Which fixes belonged in `system_prompt.md`?
-- Which fixes belonged in `tools.yaml`?
-- Which failure needed manual review instead of automatic grading?
-- What would you improve next?
+- Quy tắc routing và safety boundary nên có cả trong `system_prompt.md` lẫn description của tool vì model nhìn thấy cả hai.
+- Implementation tool phải có contract hẹp: `citation_check` chỉ kiểm tra metadata đã được cung cấp, không tự tìm hoặc đánh giá độ đúng của nguồn.
+- Routing PASS không đồng nghĩa remote tool chạy thành công; cần review thêm `tool_results` và provider errors.
