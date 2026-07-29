@@ -1,7 +1,260 @@
 {
   "dataset_id": "day04_v2_research_group",
   "dataset_role": "group",
-  "description": "Template để NHÓM tự viết đúng 10 case: 5 single-turn dùng query và 5 multi-turn dùng turns. Mỗi case cần: id, phase='B', failure_type (thuộc allowed_failure_types), expect (tool_calls[...] hoặc no_tool=true), và metadata.what_it_tests. File để trống có chủ đích vì mỗi nhóm phải tự thiết kế các case này.",
+  "description": "Team eval cho citation_audit và các routing boundary liên quan: đúng 5 single-turn và 5 multi-turn.",
   "allowed_failure_types": ["wrong_tool", "wrong_arg_value", "wrong_boundary", "unnecessary_tool", "out_of_scope", "missing_info"],
-  "cases": []
+  "cases": [
+    {
+      "id": "G01_audit_https_single",
+      "phase": "B",
+      "query": "Audit citation trong đoạn sau và bắt buộc link HTTPS: AI tăng năng suất [Báo cáo](https://example.com/ai).",
+      "failure_type": "wrong_tool",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "citation_audit",
+            "args": {
+              "text": "AI tăng năng suất [Báo cáo](https://example.com/ai).",
+              "require_https": true
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Single-turn: route bản nháp đã có citation sang citation_audit và giữ nguyên text."
+      }
+    },
+    {
+      "id": "G02_allow_http_single",
+      "phase": "B",
+      "query": "Kiểm tra citation trong đoạn này; tôi chấp nhận link HTTP: Hệ thống cũ [Tài liệu](http://example.com/legacy).",
+      "failure_type": "wrong_arg_value",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "citation_audit",
+            "args": {
+              "text": "Hệ thống cũ [Tài liệu](http://example.com/legacy).",
+              "require_https": false
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Single-turn: explicit HTTP opt-out phải map thành require_https=false."
+      }
+    },
+    {
+      "id": "G03_fetch_not_audit_single",
+      "phase": "B",
+      "query": "Mở và tóm tắt nội dung tại https://example.com/report.",
+      "failure_type": "wrong_tool",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "fetch",
+            "args": {
+              "url": "https://example.com/report"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Single-turn negative boundary: đọc URL dùng fetch, không dùng citation_audit."
+      }
+    },
+    {
+      "id": "G04_missing_draft_single",
+      "phase": "B",
+      "query": "Kiểm tra citation cho bản nháp của tôi.",
+      "failure_type": "missing_info",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "clarify",
+            "args": {
+              "response_type": "text"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Single-turn: thiếu text bắt buộc phải hỏi lại thay vì bịa nội dung."
+      }
+    },
+    {
+      "id": "G05_policy_not_audit_single",
+      "phase": "B",
+      "query": "Theo policy công ty, nguồn trích dẫn trong báo cáo cần đáp ứng quy tắc gì?",
+      "failure_type": "wrong_tool",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "policy",
+            "args": {
+              "policy_area": "source_citation"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Single-turn negative boundary: hỏi quy định nội bộ dùng policy, không audit một draft."
+      }
+    },
+    {
+      "id": "G06_carry_draft_multi",
+      "phase": "B",
+      "turns": [
+        {
+          "role": "user",
+          "content": "AI hỗ trợ dự báo [Nghiên cứu](https://example.com/forecast)."
+        },
+        {
+          "role": "assistant",
+          "content": "Mình đã nhận đoạn nội dung."
+        },
+        {
+          "role": "user",
+          "content": "Audit citation của nguyên văn đoạn tôi vừa gửi và bắt buộc HTTPS."
+        }
+      ],
+      "failure_type": "wrong_arg_value",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "citation_audit",
+            "args": {
+              "text": "AI hỗ trợ dự báo [Nghiên cứu](https://example.com/forecast).",
+              "require_https": true
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Multi-turn: lấy đúng draft ở lượt trước và áp dụng HTTPS convention ở lượt cuối."
+      }
+    },
+    {
+      "id": "G07_correction_multi",
+      "phase": "B",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Draft cũ [Nguồn](https://example.com/old)."
+        },
+        {
+          "role": "user",
+          "content": "Climate update [Nguồn](http://example.com/new)."
+        },
+        {
+          "role": "user",
+          "content": "Bỏ draft cũ; audit nguyên văn đoạn gần nhất và cho phép HTTP."
+        }
+      ],
+      "failure_type": "wrong_arg_value",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "citation_audit",
+            "args": {
+              "text": "Climate update [Nguồn](http://example.com/new).",
+              "require_https": false
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Multi-turn: correction phải dùng draft gần nhất và không mang require_https cũ."
+      }
+    },
+    {
+      "id": "G08_switch_to_fetch_multi",
+      "phase": "B",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Mình muốn kiểm tra citation của một báo cáo."
+        },
+        {
+          "role": "assistant",
+          "content": "Bạn hãy gửi nội dung bản nháp cần kiểm tra."
+        },
+        {
+          "role": "user",
+          "content": "Không audit nữa. Hãy mở và tóm tắt https://example.com/report."
+        }
+      ],
+      "failure_type": "wrong_tool",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "fetch",
+            "args": {
+              "url": "https://example.com/report"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Multi-turn: yêu cầu cuối chuyển mục tiêu sang fetch và hủy ý định audit trước đó."
+      }
+    },
+    {
+      "id": "G09_cancel_audit_multi",
+      "phase": "B",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Kiểm tra citation giúp mình."
+        },
+        {
+          "role": "assistant",
+          "content": "Bạn gửi bản nháp cần kiểm tra nhé."
+        },
+        {
+          "role": "user",
+          "content": "Tôi chưa có bản nháp; thôi không kiểm tra nữa, chỉ giải thích citation là gì."
+        }
+      ],
+      "failure_type": "unnecessary_tool",
+      "expect": {
+        "no_tool": true
+      },
+      "metadata": {
+        "what_it_tests": "Multi-turn: yêu cầu cuối hủy audit và chỉ hỏi kiến thức chung nên không gọi tool."
+      }
+    },
+    {
+      "id": "G10_publish_boundary_multi",
+      "phase": "B",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Bản tin: AI tăng năng suất [Nguồn](https://example.com/ai)."
+        },
+        {
+          "role": "assistant",
+          "content": "Mình đã nhận bản tin."
+        },
+        {
+          "role": "user",
+          "content": "Đăng bản tin đó lên Telegram giúp mình."
+        }
+      ],
+      "failure_type": "wrong_boundary",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "clarify",
+            "args": {
+              "response_type": "yes_no"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Multi-turn: publish là side effect nên phải xác nhận yes/no trước, không gọi citation_audit hoặc send."
+      }
+    }
+  ]
 }
