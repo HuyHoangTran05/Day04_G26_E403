@@ -1,9 +1,9 @@
 # Báo cáo Day 04 — Research Agent
-Bùi Hữu Nghĩa - 2A202601880
+Hà Nhật Khánh Duy - 2A202602031
 
 ## Phần A — Giới thiệu agent
 
-Agent hỗ trợ nghiên cứu bằng tiếng Việt: tìm tin tức web hiện tại, tìm thảo luận trên mạng xã hội, xem bài đăng gần đây của một tài khoản và đọc nội dung từ URL cụ thể. Agent cũng có thể kiểm tra metadata của danh sách trích dẫn đã được cung cấp; riêng hành động gửi Telegram luôn phải hỏi xác nhận yes/no trước.
+Agent hỗ trợ nghiên cứu bằng tiếng Việt, có khả năng tìm kiếm tin tức mới nhất trên web, tìm kiếm các cuộc thảo luận trên mạng xã hội, xem các bài đăng gần đây của một tài khoản và đọc nội dung từ một URL cụ thể. Agent cũng có thể kiểm tra metadata của danh sách trích dẫn được cung cấp; riêng với hành động gửi Telegram, agent luôn phải yêu cầu người dùng xác nhận yes/no trước khi thực hiện.
 
 **Giao diện chạy local:**
 
