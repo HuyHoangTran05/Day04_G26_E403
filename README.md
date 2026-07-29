@@ -32,8 +32,8 @@ UI là deliverable core, không phải bonus. Starter không cung cấp `app.py`
 
 Optional/advanced tools có sẵn (không tính là tool mới của team; giữ declaration vẫn có thể đổi routing):
 
-- `send`: gửi text lên Telegram; live-send là optional.
-- `policy`, `papers`, `paper_text`: tải/trích PDF; đều optional.
+- `send`: gửi text lên Telegram; live-send là optional
+- `policy`, `papers`, `paper_text`: tải/trích PDF; đều optional
 
 Điểm bonus dành cho team hoàn thành UI bắt buộc **và** tự viết thêm hơn 3 tool mới. UI riêng lẻ hoặc các optional tool có sẵn không được tính là bonus.
 
@@ -86,20 +86,20 @@ Trong fixed eval, chỉ đổi field tên tool để đồng bộ rename; không
 
 ## Các file quan trọng
 
-| Path | Mục đích |
-|---|---|
-| `artifacts/system_prompt.md` | instruction cho agent |
-| `artifacts/tools.yaml` | tên, mô tả và schema của tool |
-| `artifacts/version_log.csv` | giả thuyết và metric theo version |
-| `artifacts/REPORT.md` | tài liệu demo và bằng chứng nộp bài |
-| `data/eval_base.json` | base eval cố định |
-| `data/eval_group.json` | 10 case do nhóm tự viết |
-| `tools/<tool_name>/` | `TOOL.md` + implementation |
-| `scripts/preflight_provider.py` | kiểm tra provider |
+| Path                            | Mục đích                            |
+| ------------------------------- | ----------------------------------- |
+| `artifacts/system_prompt.md`    | instruction cho agent               |
+| `artifacts/tools.yaml`          | tên, mô tả và schema của tool       |
+| `artifacts/version_log.csv`     | giả thuyết và metric theo version   |
+| `artifacts/REPORT.md`           | tài liệu demo và bằng chứng nộp bài |
+| `data/eval_base.json`           | base eval cố định                   |
+| `data/eval_group.json`          | 10 case do nhóm tự viết             |
+| `tools/<tool_name>/`            | `TOOL.md` + implementation          |
+| `scripts/preflight_provider.py` | kiểm tra provider                   |
 
 ## Tool tracks
 
-Phần dưới đây chỉ tóm tắt mỗi tool *làm gì*. Việc xác định *khi nào dùng* tool nào là phần nhóm tự định nghĩa trong prompt và tool declaration. Giữ một declaration optional trong `tools.yaml` vẫn có thể ảnh hưởng routing, dù nó không đổi yêu cầu must-have.
+Phần dưới đây chỉ tóm tắt mỗi tool _làm gì_. Việc xác định _khi nào dùng_ tool nào là phần nhóm tự định nghĩa trong prompt và tool declaration. Giữ một declaration optional trong `tools.yaml` vẫn có thể ảnh hưởng routing, dù nó không đổi yêu cầu must-have.
 
 Core tools:
 
