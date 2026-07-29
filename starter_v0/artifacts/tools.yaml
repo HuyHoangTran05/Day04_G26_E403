@@ -77,6 +77,15 @@ tools:
         headline: {type: string, default: "", description: "Tiêu đề"}
       required: [items, template]
 
+  - name: citation_audit
+    description: "Kiểm tra hình thức citation và URL trong đúng bản nháp người dùng đã cung cấp. Chỉ dùng khi người dùng yêu cầu audit/check trích dẫn hoặc định dạng nguồn; không dùng để tìm nguồn, mở/tóm tắt URL, xác minh claim hay đọc policy. Với `text`, sao chép nguyên văn TOÀN BỘ đoạn cần audit từ request hiện tại hoặc user turn trước: giữ mọi từ, cú pháp Markdown `[label](URL)`, URL và cả dấu câu kết thúc; tuyệt đối không chỉ truyền label hoặc URL. Nếu thiếu text thì gọi `clarify`, không tự bịa. `require_https` mặc định true và chỉ đặt false khi người dùng nói rõ HTTP được chấp nhận. Tool chỉ đọc local, không có side effect và không cần xác nhận."
+    parameters:
+      type: object
+      properties:
+        text: {type: string, description: "Toàn bộ đoạn cần audit được sao chép nguyên văn, gồm Markdown, URL và dấu câu kết thúc."}
+        require_https: {type: boolean, default: true, description: "Báo lỗi link http:// khi true; mặc định true."}
+      required: [text]
+
   # ---------------- Bonus tools ----------------
   - name: send
     description: "Gửi một đoạn văn bản đi."

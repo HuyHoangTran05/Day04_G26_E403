@@ -1,0 +1,105 @@
+{
+  "transcript_id": "ui_v3_openrouter_20260729T113917501415",
+  "version": "v3",
+  "artifact_version": "v3+p4892b61235d2+t4d5512e04c90",
+  "prompt_hash": "4892b61235d2071c54d0d9381d8d4157f57bf68ce6e9daaed8e7bc5c29e2793c",
+  "tools_hash": "4d5512e04c901c3777d870061f9c198138cd62b73cea056ce8e7d92f95869137",
+  "surface": "streamlit",
+  "provider": "openrouter",
+  "model": null,
+  "system_prompt": "artifacts\\system_prompt.md",
+  "tools": "artifacts\\tools.yaml",
+  "history_window": 5,
+  "max_tool_rounds": 8,
+  "created_at": "2026-07-29T11:39:17",
+  "updated_at": "2026-07-29T11:39:21",
+  "turns": [
+    {
+      "turn_index": 1,
+      "started_at": "2026-07-29T11:39:17",
+      "ended_at": "2026-07-29T11:39:21",
+      "user": "Audit citation trong đoạn sau và bắt buộc sử dụng HTTPS:\nAI tăng năng suất [Báo cáo](http://example.com/ai).",
+      "status": "answered",
+      "assistant_text": "The citation audit for your provided text indicates that it did not pass due to the use of an insecure HTTP link. Here are the details:\n\n- **Citation**: [Báo cáo](http://example.com/ai)\n- **Issue**: The URL is using HTTP instead of HTTPS, which is required.\n\nTo comply with the requirement for HTTPS, you will need to update the link to use a secure connection.",
+      "rounds": [
+        {
+          "round": 1,
+          "assistant_text": null,
+          "tool_calls": [
+            {
+              "name": "citation_audit",
+              "args": {
+                "text": "AI tăng năng suất [Báo cáo](http://example.com/ai).",
+                "require_https": true
+              }
+            }
+          ],
+          "tool_results": [
+            {
+              "tool": "citation_audit",
+              "args": {
+                "text": "AI tăng năng suất [Báo cáo](http://example.com/ai).",
+                "require_https": true
+              },
+              "result": {
+                "tool": "citation_audit",
+                "passed": false,
+                "citation_count": 1,
+                "citations": [
+                  {
+                    "url": "http://example.com/ai",
+                    "label": "Báo cáo",
+                    "style": "markdown"
+                  }
+                ],
+                "issues": [
+                  {
+                    "type": "insecure_http",
+                    "value": "http://example.com/ai"
+                  }
+                ],
+                "require_https": true,
+                "scope": "format_only_no_network_or_fact_verification"
+              }
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "assistant_text": "The citation audit for your provided text indicates that it did not pass due to the use of an insecure HTTP link. Here are the details:\n\n- **Citation**: [Báo cáo](http://example.com/ai)\n- **Issue**: The URL is using HTTP instead of HTTPS, which is required.\n\nTo comply with the requirement for HTTPS, you will need to update the link to use a secure connection.",
+          "tool_calls": [],
+          "tool_results": []
+        }
+      ],
+      "tool_events": [
+        {
+          "tool": "citation_audit",
+          "args": {
+            "text": "AI tăng năng suất [Báo cáo](http://example.com/ai).",
+            "require_https": true
+          },
+          "result": {
+            "tool": "citation_audit",
+            "passed": false,
+            "citation_count": 1,
+            "citations": [
+              {
+                "url": "http://example.com/ai",
+                "label": "Báo cáo",
+                "style": "markdown"
+              }
+            ],
+            "issues": [
+              {
+                "type": "insecure_http",
+                "value": "http://example.com/ai"
+              }
+            ],
+            "require_https": true,
+            "scope": "format_only_no_network_or_fact_verification"
+          }
+        }
+      ]
+    }
+  ]
+}

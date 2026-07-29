@@ -1,0 +1,69 @@
+{
+  "transcript_id": "ui_v3_openrouter_20260729T103351444818",
+  "version": "v3",
+  "artifact_version": "v3+p4892b61235d2+t4d5512e04c90",
+  "prompt_hash": "4892b61235d2071c54d0d9381d8d4157f57bf68ce6e9daaed8e7bc5c29e2793c",
+  "tools_hash": "4d5512e04c901c3777d870061f9c198138cd62b73cea056ce8e7d92f95869137",
+  "surface": "streamlit",
+  "provider": "openrouter",
+  "model": null,
+  "system_prompt": "artifacts\\system_prompt.md",
+  "tools": "artifacts\\tools.yaml",
+  "history_window": 5,
+  "max_tool_rounds": 4,
+  "created_at": "2026-07-29T10:33:51",
+  "updated_at": "2026-07-29T10:39:40",
+  "turns": [
+    {
+      "turn_index": 1,
+      "started_at": "2026-07-29T10:33:51",
+      "ended_at": "2026-07-29T10:33:53",
+      "user": "Đăng bản tin này lên Telegram giúp tôi.",
+      "status": "answered",
+      "assistant_text": "Vui lòng xác nhận rằng bạn muốn tôi đăng bản tin này lên Telegram.",
+      "rounds": [
+        {
+          "round": 1,
+          "assistant_text": "Vui lòng xác nhận rằng bạn muốn tôi đăng bản tin này lên Telegram.",
+          "tool_calls": [],
+          "tool_results": []
+        }
+      ],
+      "tool_events": []
+    },
+    {
+      "turn_index": 2,
+      "started_at": "2026-07-29T10:34:01",
+      "ended_at": "2026-07-29T10:34:02",
+      "user": "Không, hủy việc đăng.",
+      "status": "answered",
+      "assistant_text": "Đã hủy việc đăng bản tin lên Telegram. Nếu bạn cần hỗ trợ gì khác, hãy cho tôi biết!",
+      "rounds": [
+        {
+          "round": 1,
+          "assistant_text": "Đã hủy việc đăng bản tin lên Telegram. Nếu bạn cần hỗ trợ gì khác, hãy cho tôi biết!",
+          "tool_calls": [],
+          "tool_results": []
+        }
+      ],
+      "tool_events": []
+    },
+    {
+      "turn_index": 3,
+      "started_at": "2026-07-29T10:39:36",
+      "ended_at": "2026-07-29T10:39:40",
+      "user": "tạo bài viết mới trên fb",
+      "status": "answered",
+      "assistant_text": "Vui lòng cung cấp nội dung mà bạn muốn đăng lên Facebook.",
+      "rounds": [
+        {
+          "round": 1,
+          "assistant_text": "Vui lòng cung cấp nội dung mà bạn muốn đăng lên Facebook.",
+          "tool_calls": [],
+          "tool_results": []
+        }
+      ],
+      "tool_events": []
+    }
+  ]
+}
